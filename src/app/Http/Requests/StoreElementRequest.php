@@ -30,8 +30,8 @@ class StoreElementRequest extends FormRequest
     public function validationAttributes(): array
     {
         return [
-            'type' => 'tipo',
-            'title' => 'título',
+            'type' => 'type',
+            'title' => 'title',
             'url' => 'URL',
         ];
     }

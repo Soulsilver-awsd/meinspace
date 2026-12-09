@@ -15,7 +15,8 @@ class InterfaceTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('MeInSpace')
-            ->assertSee('Todos tus enlaces')
+            ->assertSee('All your links')
+            ->assertSee('favicon.svg', false)
             ->assertSee(route('register'), false)
             ->assertDontSee('Laravel 13');
     }
@@ -38,8 +39,8 @@ class InterfaceTest extends TestCase
             ->get(route('elements.index'))
             ->assertOk()
             ->assertSee('MeInSpace')
-            ->assertSee('Cerrar sesión')
-            ->assertSee('Editor de mi página')
+            ->assertSee('Log out')
+            ->assertSee('Page editor')
             ->assertSee('id="network-modal"', false)
             ->assertSee('data-type="facebook"', false)
             ->assertSee('data-type="linkedin"', false)

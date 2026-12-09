@@ -25,6 +25,8 @@ MinIO es el almacenamiento de objetos del proyecto, no un extra: guarda **las fo
 - Login y registro usan los formularios de Breeze con tema blanco/negro **autodetectado por `prefers-color-scheme`** del sistema operativo (`dark:` de Tailwind + `color-scheme: light dark`), sin toggle manual.
 - Toda vista autenticada lleva una top bar con el logo y el nombre de la app (MeInSpace), accesos a Editor/Estadísticas/Perfil, enlace a “Ver mi página” y botón de cerrar sesión.
 - Tras iniciar sesión, `/dashboard` redirige al **editor** (`GET /elements`): formulario de datos básicos de la página (slug, bio, fondo, avatar), alta de elementos con selector de red social en un **modal plegable**, y lista **sortable** (drag & drop) cuyo orden se persiste en `elements.position` vía `PATCH /elements/reorder` (§6, §3.9).
+- Todo el contenido visible de la aplicación (front: landing principal, páginas públicas, editor, validaciones mostradas al usuario) está en **inglés**. La documentación interna del repo permanece en español.
+- El logo de MeInSpace se usa también como favicon en la pestaña del navegador (`public/favicon.svg` + `favicon.ico` + `apple-touch-icon.png`), enlazado desde todos los layouts (guest, app, landing principal y páginas públicas).
 
 ---
 

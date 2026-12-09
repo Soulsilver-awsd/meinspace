@@ -57,7 +57,7 @@ class ElementController extends Controller
 
         $elements = Element::query()->whereIn('id', $validated['ids'])->get();
 
-        abort_unless($elements->count() === count($validated['ids']), 422, 'Elementos inválidos.');
+        abort_unless($elements->count() === count($validated['ids']), 422, 'Invalid elements.');
 
         $byId = $elements->keyBy('id');
 

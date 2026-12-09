@@ -12,7 +12,7 @@
                         Editor
                     </x-nav-link>
                     <x-nav-link :href="route('stats')" :active="request()->routeIs('stats')">
-                        Estadísticas
+                        Statistics
                     </x-nav-link>
                     <x-nav-link :href="route('profile.edit')" :active="request()->routeIs('profile.*')">
                         Perfil
@@ -23,14 +23,14 @@
             <div class="hidden items-center gap-4 sm:flex">
                 @if(Auth::user()->slug)
                     <a href="{{ url('/'.Auth::user()->slug) }}" target="_blank" class="text-sm text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white">
-                        Ver mi página ↗
+                        View my page ↗
                     </a>
                 @endif
                 <span class="text-sm text-neutral-500 dark:text-neutral-400">{{ Auth::user()->name }}</span>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="rounded-full bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-700 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200">
-                        Cerrar sesión
+                        Log out
                     </button>
                 </form>
             </div>
@@ -49,10 +49,10 @@
     <div :class="{'block': open, 'hidden': ! open}" class="hidden border-t border-neutral-200 dark:border-neutral-800 sm:hidden">
         <div class="space-y-1 px-4 py-3">
             <x-responsive-nav-link :href="route('elements.index')" :active="request()->routeIs('elements.*')">Editor</x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('stats')" :active="request()->routeIs('stats')">Estadísticas</x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('stats')" :active="request()->routeIs('stats')">Statistics</x-responsive-nav-link>
             <x-responsive-nav-link :href="route('profile.edit')" :active="request()->routeIs('profile.*')">Perfil</x-responsive-nav-link>
             @if(Auth::user()->slug)
-                <x-responsive-nav-link :href="url('/'.Auth::user()->slug)">Ver mi página</x-responsive-nav-link>
+                <x-responsive-nav-link :href="url('/'.Auth::user()->slug)">View my page</x-responsive-nav-link>
             @endif
         </div>
         <div class="border-t border-neutral-200 px-4 py-3 dark:border-neutral-800">
@@ -60,7 +60,7 @@
             <div class="text-sm text-neutral-500 dark:text-neutral-400">{{ Auth::user()->email }}</div>
             <form method="POST" action="{{ route('logout') }}" class="mt-3">
                 @csrf
-                <button type="submit" class="w-full rounded-full bg-neutral-900 px-4 py-2 text-sm font-medium text-white dark:bg-white dark:text-neutral-900">Cerrar sesión</button>
+                <button type="submit" class="w-full rounded-full bg-neutral-900 px-4 py-2 text-sm font-medium text-white dark:bg-white dark:text-neutral-900">Log out</button>
             </form>
         </div>
     </div>

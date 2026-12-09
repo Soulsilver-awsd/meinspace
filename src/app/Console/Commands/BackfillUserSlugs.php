@@ -10,7 +10,7 @@ class BackfillUserSlugs extends Command
 {
     protected $signature = 'users:backfill-slugs';
 
-    protected $description = 'Genera el slug para los usuarios que todavía no tienen uno';
+    protected $description = 'Generate slugs for users who do not have one yet';
 
     public function handle(SlugService $slugs): int
     {

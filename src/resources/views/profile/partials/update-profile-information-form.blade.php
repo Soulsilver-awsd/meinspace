@@ -48,10 +48,10 @@
         </div>
 
         <div>
-            <x-input-label for="slug" :value="__('Slug (tu landing)')" />
+            <x-input-label for="slug" :value="__('Slug (your landing)')" />
             <x-text-input id="slug" name="slug" type="text" class="mt-1 block w-full" :value="old('slug', $user->slug)" />
             <x-input-error class="mt-2" :messages="$errors->get('slug')" />
-            <p class="mt-1 text-sm text-gray-500">Tu landing: /{{ $user->slug ?? 'tu-slug' }}</p>
+            <p class="mt-1 text-sm text-gray-500">Your landing: /{{ $user->slug ?? 'tu-slug' }}</p>
         </div>
 
         <div>
@@ -61,9 +61,9 @@
         </div>
 
         <div>
-            <x-input-label for="background_id" :value="__('Fondo')" />
+            <x-input-label for="background_id" :value="__('Background')" />
             <select id="background_id" name="background_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                <option value="">Sin fondo (neutro)</option>
+                <option value="">No background (neutral)</option>
                 @foreach($backgrounds as $background)
                     <option value="{{ $background->id }}" @selected((int) old('background_id', $user->background_id) === $background->id)>{{ $background->name }}</option>
                 @endforeach
@@ -72,13 +72,13 @@
         </div>
 
         <div>
-            <x-input-label for="avatar" :value="__('Foto de perfil')" />
+            <x-input-label for="avatar" :value="__('Profile picture')" />
             @if($user->avatar_path)
                 <img src="{{ \Illuminate\Support\Facades\Storage::disk(config('meinspace.avatar_disk', 'avatars'))->url($user->avatar_path) }}" alt="" class="mt-2 h-20 w-20 rounded-full object-cover">
             @endif
             <input id="avatar" name="avatar" type="file" accept=".jpg,.jpeg,.png,.webp" class="mt-2 block w-full text-sm">
             <x-input-error class="mt-2" :messages="$errors->get('avatar')" />
-            <p class="mt-1 text-sm text-gray-500">JPG, PNG o WebP, hasta 2 MB (2000×2000 px).</p>
+            <p class="mt-1 text-sm text-gray-500">JPG, PNG or WebP, up to 2 MB (2000×2000 px).</p>
         </div>
 
         <div class="flex items-center gap-4">

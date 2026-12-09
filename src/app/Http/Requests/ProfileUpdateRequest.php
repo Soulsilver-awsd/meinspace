@@ -37,7 +37,7 @@ class ProfileUpdateRequest extends FormRequest
                 Rule::unique(User::class)->ignore($this->user()->id),
                 function (string $attribute, mixed $value, Closure $fail) use ($reserved): void {
                     if (is_string($value) && in_array(strtolower($value), $reserved, true)) {
-                        $fail('Ese slug está reservado.');
+                        $fail('That slug is reserved.');
                     }
                 },
             ],

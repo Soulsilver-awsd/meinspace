@@ -9,8 +9,8 @@ class RedirectController extends Controller
 {
     public function __invoke(int $element): RedirectResponse
     {
-        // Sin el scope del tenant: la redirección es pública (también para
-        // visitantes con sesión iniciada en otra cuenta).
+        // Without the tenant scope: redirects are public (also for
+        // visitors signed in to a different account).
         $element = Element::withoutGlobalScope('user')->findOrFail($element);
 
         $element->increment('clicks');

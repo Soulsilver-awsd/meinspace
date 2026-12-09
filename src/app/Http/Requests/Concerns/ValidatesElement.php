@@ -19,7 +19,7 @@ trait ValidatesElement
             'title' => ['nullable', 'required_if:type,generic', 'string', 'max:80'],
             'url' => ['required', 'string', 'max:2048', function (string $attribute, mixed $value, Closure $fail): void {
                 if (! $this->isAllowedUrl((string) $value)) {
-                    $fail('La URL debe usar http o https (o mailto: para el tipo email).');
+                    $fail('The URL must use http or https (or mailto: for the email type).');
                 }
             }],
         ];
@@ -43,7 +43,7 @@ trait ValidatesElement
 
         if (! $isUpdate && $this->user()
             && $this->user()->elements()->count() >= (int) config('meinspace.max_elements', 7)) {
-            $validator->errors()->add('url', 'Ya alcanzaste el máximo de '.config('meinspace.max_elements', 7).' elementos.');
+            $validator->errors()->add('url', 'You have reached the maximum of '.config('meinspace.max_elements', 7).' elements.');
         }
     }
 }
