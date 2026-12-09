@@ -19,14 +19,14 @@
 ## 11. Fases de construcción
 
 1. **Infraestructura:** Docker Compose (app, vite, db, minio + buckets), Laravel, Breeze. ✔
-2. **Modelo de datos:** migraciones, modelos, enum `ElementType`. *(solo `backgrounds` ✔; `users`/`elements` pendientes)*
-3. **Fondos y slug:** seeder de fondos a MinIO ✔, generación de slug y slugs reservados *(pendientes)*.
-4. **Middlewares:** `ResolvePublicProfile`, `RequestId`, throttle.
-5. **Elementos:** CRUD, policy, límite de 7.
-6. **Landing pública y redirección** con contador de clics.
-7. **Perfil:** bio, avatar (a MinIO) y selección de fondo.
-8. **Stats, tests y README.** *(README raíz y de `src/` ✔; stats pendiente)*
-9. **Endurecimiento:** credenciales/buckets productivos de MinIO fuera del compose de desarrollo.
+2. **Modelo de datos:** migraciones, modelos, enum `ElementType`. ✔
+3. **Fondos y slug:** seeder de fondos a MinIO, generación de slug, slugs reservados y backfill. ✔
+4. **Middlewares:** `ResolvePublicProfile`, `RequestId`, throttle. ✔
+5. **Elementos:** CRUD, policy, límite de 7. ✔
+6. **Landing pública y redirección** con contador de clics. ✔
+7. **Perfil:** bio, avatar (a MinIO) y selección de fondo. ✔
+8. **Stats, tests y README.** ✔
+9. **Producción:** fuera de alcance. El entorno de desarrollo es Docker local (incluidas las credenciales dev de MinIO) y no se hará despliegue productivo.
 
 ---
 
@@ -34,4 +34,4 @@
 
 Ya resueltas en §3/§6 (no reabrir sin actualizar esta spec): slug editable tras el registro, sin reordenamiento y sin `is_active` en el MVP, y el catálogo inicial de 6 fondos en MinIO (§4).
 
-- ¿Qué redes sociales adicionales se quieren soportar más allá de las iniciales de §5?
+- Ninguna decisión abierta bloqueante: la lista de redes de §5 (Facebook, YouTube, TikTok, Instagram, GitHub, LinkedIn, Email, Generic) es cerrada por decisión de producto; ampliarla requiere actualizar §5, el enum y sus íconos.

@@ -4,7 +4,7 @@ Plataforma multitenant tipo Linktree: cada usuario es su propio tenant y tiene u
 
 **Stack:** Laravel 13 · PHP 8.4 · PostgreSQL 16 · Laravel Breeze (Blade) · Tailwind CSS v4 · Vite · Docker Compose · MinIO (S3-compatible).
 
-> **Estado (2026-12-08):** diseño objetivo con dos partes ya implementadas: la fase 1 (§11 en [05-pruebas-y-fases.md](05-pruebas-y-fases.md), esqueleto de Breeze) y la infraestructura de MinIO con el catálogo de fondos sembrado (migración, modelo, `BackgroundSeeder` y disco `backgrounds`). El resto (`Element`, `ElementType`, `ElementPolicy`, middlewares propios, `users.background_id` y `users.slug`) **todavía no existe en el código**; leerlo como especificación a construir, no como estado actual. Al completar trabajo, actualizar acá el estado y marcar la fase en [05](05-pruebas-y-fases.md).
+> **Estado (2026-12-08):** fases 1–8 implementadas y probadas en el entorno Docker local — datos, slugs, middlewares, CRUD de elementos con aislamiento, landing pública con contador de clics, perfil con avatar en MinIO, stats y tests obligatorios. La fase 9 (producción) está fuera de alcance por decisión de producto: el entorno es local Docker y no habrá despliegue productivo. Al completar trabajo, actualizar acá el estado y marcar la fase en [05](05-pruebas-y-fases.md).
 
 ## Documentos
 

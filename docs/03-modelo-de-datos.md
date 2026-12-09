@@ -57,7 +57,7 @@ Catálogo inicial (6 fondos de stock, Unsplash — licencia libre): 3 sólidos/d
 
 Archivo: `app/Enums/ElementType.php`.
 
-Valores iniciales: `instagram`, `youtube`, `x`, `tiktok`, `github`, `twitch`, `discord`, `steam`, `itch`, `generic`.
+Valores soportados (y nada más): `facebook`, `youtube`, `tiktok`, `instagram`, `github`, `linkedin`, `email`, `generic`.
 
 - `label()` devuelve el nombre legible.
 - `icon()` devuelve `images/icons/{valor}.svg` (incluido `generic.svg`, un ícono neutro).
