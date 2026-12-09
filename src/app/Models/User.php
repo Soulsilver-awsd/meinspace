@@ -8,10 +8,11 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'slug', 'bio', 'avatar_path', 'background_id'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -33,7 +34,11 @@ class User extends Authenticatable
 
     public function background(): BelongsTo
     {
-        // La columna background_id se agrega en la fase 2 (docs/03-modelo-de-datos.md §4).
         return $this->belongsTo(Background::class);
+    }
+
+    public function elements(): HasMany
+    {
+        return $this->hasMany(Element::class)->orderBy('position');
     }
 }
