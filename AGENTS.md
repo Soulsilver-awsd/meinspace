@@ -36,6 +36,7 @@ Tras generar archivos con artisan (el contenedor corre como root), corregir la p
 - Máximo **7 elementos** por usuario (`config/meinspace.php`), validado en Form Request y Policy.
 - Fondos: solo del catálogo `backgrounds`. Redes soportadas: solo las del enum.
 - Almacenamiento: avatares y fondos viven en MinIO (discos `avatars` y `backgrounds` de `config/filesystems.php`, resueltos vía `config/meinspace.php`). Los fondos no los gestionan usuarios: los sube `BackgroundSeeder` al bucket `meinspace-backgrounds`. Nunca servirlos desde `public/` ni guardar rutas locales en `path`/`avatar_path` (son claves de objeto S3).
+- Interfaz: `/` es la landing principal de MeInSpace; login/registro siguen el tema del SO (`prefers-color-scheme`, sin toggle); tras iniciar sesión, `/dashboard` redirige al editor (`/elements`) con top bar (logo, nombre, cerrar sesión), selector de red en modal y lista sortable persistida vía `PATCH /elements/reorder`.
 - Respuestas normativas ante violaciones: elemento ajeno → **404** (el scope global ya lo excluye); octavo elemento → error de validación del formulario (422), con la Policy como segunda barrera (403 si se saltea el Form Request).
 
 ## Reglas

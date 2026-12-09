@@ -4,21 +4,22 @@
 
 ## 6. Rutas
 
-Las rutas de autenticación de Breeze (`login`, `register`, `forgot-password`, etc., en `routes/auth.php`) y `GET /dashboard` (`auth` + `verified`) ya existen y no se redefinen acá.
+Las rutas de autenticación de Breeze (`login`, `register`, `forgot-password`, etc., en `routes/auth.php`) ya existen y no se redefinen acá. `GET /dashboard` (`auth` + `verified`) existe como nombre, pero redirige al editor (`/elements`): tras iniciar sesión se entra directo al editor.
 
 | Método | Ruta | Acceso | Descripción |
 |---|---|---|---|
-| GET | `/` | Público | Vista `welcome` existente. No es la landing de ningún tenant |
+| GET | `/` | Público | Landing principal de MeInSpace (estilo Linktree, con CTA de registro/login o al editor si hay sesión) |
 | GET | `/{slug}` | Público | Landing del usuario, vía `ResolvePublicProfile`. Declarada al final de `web.php`; slug inexistente o nulo → 404 |
 | GET | `/e/{element}` | Público, `throttle:60,1` | Incrementa `clicks` de forma atómica (`increment()`) y redirige (302) a la URL. Riesgo aceptado del MVP: el id es secuencial/enumerable |
-| GET | `/elements` | Auth | Lista mis elementos y muestra el formulario de alta (no hay ruta `create` separada) |
+| GET | `/elements` | Auth | **Editor** de mi página: datos básicos (slug, bio, fondo, avatar), alta de elementos y lista sortable (no hay ruta `create` separada) |
+| PATCH | `/elements/reorder` | Auth | Persiste el orden del editor: recibe `ids[]` y reasigna `position` 0..n-1. Ids ajenos o repetidos → 422. Declarada antes del resource |
 | POST | `/elements` | Auth | Crear (máx. 7) |
 | PUT/PATCH | `/elements/{element}` | Auth | Editar (formulario inline en el índice; sin ruta `edit` separada) |
 | DELETE | `/elements/{element}` | Auth | Borrar |
 | GET | `/stats` | Auth | Total de clics y clics por elemento, ordenados de mayor a menor. Sin series temporales |
 | GET/PATCH/DELETE | `/profile` | Auth | La de Breeze, extendida: PATCH acepta además bio, avatar, fondo y slug. DELETE borra la cuenta, sus elementos en cascada y el archivo del avatar |
 
-En la landing, cada botón enlaza a `/e/{element}` con `target="_blank"` y `rel="noopener"`. Nombres de ruta: `public.page`, `element.click`, `elements.index/store/update/destroy`, `stats`, más los de Breeze.
+En la landing, cada botón enlaza a `/e/{element}` con `target="_blank"` y `rel="noopener"`. Nombres de ruta: `public.page`, `element.click`, `elements.index/store/update/destroy/reorder`, `stats`, más los de Breeze.
 
 ### Slugs reservados
 Fuente única: `config/meinspace.php`. Esta lista es solo de referencia y puede quedar desactualizada:

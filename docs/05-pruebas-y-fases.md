@@ -13,6 +13,7 @@
 7. Un elemento `generic` sin `title` es rechazado; un avatar con tipo/peso/dimensiones inválidos también.
 8. Sin autenticación, `/elements`, `/stats` y `/profile` redirigen al login.
 9. `BackgroundSeeder` crea exactamente los 6 fondos del catálogo y sube sus objetos al disco `backgrounds` (test con `Storage::fake`); al subir un avatar este queda en el disco `avatars` y al reemplazarlo se borra el objeto anterior.
+10. Interfaz: `/` sirve la landing de MeInSpace (no la welcome de Laravel), login/registro incluyen el tema oscuro autodetectado, el editor muestra top bar con logo/logout, modal de redes y lista sortable; reordenar persiste `position` en la DB y rechaza ids ajenos (422); `/dashboard` redirige al editor.
 
 ---
 
@@ -32,6 +33,6 @@
 
 ## 12. Decisiones pendientes (no bloqueantes para las fases 2–7)
 
-Ya resueltas en §3/§6 (no reabrir sin actualizar esta spec): slug editable tras el registro, sin reordenamiento y sin `is_active` en el MVP, y el catálogo inicial de 6 fondos en MinIO (§4).
+Ya resueltas en §3/§6 (no reabrir sin actualizar esta spec): slug editable tras el registro, reordenamiento sortable persistido en el editor (§3.9), sin `is_active` en el MVP, y el catálogo inicial de 6 fondos en MinIO (§4).
 
 - Ninguna decisión abierta bloqueante: la lista de redes de §5 (Facebook, YouTube, TikTok, Instagram, GitHub, LinkedIn, Email, Generic) es cerrada por decisión de producto; ampliarla requiere actualizar §5, el enum y sus íconos.

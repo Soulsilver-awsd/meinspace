@@ -12,7 +12,8 @@ Route::get('/', function () {
 });
 
 Route::get('/dashboard', function () {
-    return view('dashboard');
+    // Tras iniciar sesión, el destino es el editor de la página.
+    return redirect()->route('elements.index');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
@@ -22,6 +23,8 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    // Antes del resource: si no, `reorder` chocaría con /elements/{element}.
+    Route::patch('/elements/reorder', [ElementController::class, 'reorder'])->name('elements.reorder');
     Route::resource('elements', ElementController::class)
         ->only(['index', 'store', 'update', 'destroy']);
     Route::get('/stats', [StatsController::class, 'index'])->name('stats');

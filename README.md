@@ -41,6 +41,12 @@ Avatares y fondos viven en MinIO — no en el disco local ni en `public/`:
 - El catálogo inicial tiene 6 fondos de stock (Unsplash): 3 sólidos/degradé y 3 con patrón. Las imágenes semilla están en `src/resources/seed/backgrounds/` y el seeder las sube al bucket.
 - En producción, MinIO se reemplaza por cualquier S3-compatible cambiando solo las variables `MINIO_*` (ver `src/.env.example`). Los valores por defecto (`secret`, `minioadminsecret`) son **solo para desarrollo**.
 
+## Interfaz
+
+- `/` — landing principal de MeInSpace (estilo Linktree), con accesos a registro/login o al editor si ya hay sesión.
+- `/login` y `/register` — formularios de Breeze con tema blanco/negro autodetectado según el sistema operativo (`prefers-color-scheme`), sin toggle manual.
+- Editor (`/elements`, adonde redirige `/dashboard` tras iniciar sesión): formulario de datos básicos de tu página (slug, bio, fondo y avatar), alta de elementos eligiendo la red en un modal, y lista **sortable** (drag & drop) cuyo orden se guarda en la base de datos. La top bar muestra el logo y nombre de la app, accesos al editor/estadísticas/perfil, tu página pública y el botón de cerrar sesión.
+
 ## Comandos frecuentes
 
 Todo dentro de Docker, desde la raíz del repo:
