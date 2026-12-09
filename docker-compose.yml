@@ -1,0 +1,87 @@
+services:
+  app:
+    build: ./docker/app
+    working_dir: /var/www/html
+    command: php artisan serve --host=0.0.0.0 --port=8000
+    environment:
+      PHP_CLI_SERVER_WORKERS: 4
+      MINIO_ENDPOINT: ${MINIO_ENDPOINT:-http://minio:9000}
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-minioadmin}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-minioadminsecret}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./src:/var/www/html
+      - vendor:/var/www/html/vendor
+    depends_on:
+      db:
+        condition: service_started
+      minio-init:
+        condition: service_completed_successfully
+
+  vite:
+    image: node:22-alpine
+    working_dir: /var/www/html
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./src:/var/www/html:z
+      - node_modules:/var/www/html/node_modules
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: meinspace
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  # Object storage (S3-compatible) para avatares de usuario y fondos del catálogo.
+  # Credenciales dev-only: en producción se configuran por entorno y este servicio se
+  # reemplaza por el S3/MinIO externo que corresponda (mismos discos, solo cambian env).
+  minio:
+    # La imagen oficial minio/minio ya no se publica en Docker Hub; elestio/minio
+    # trae el mismo server + mc (verificado: RELEASE.2025-09-07).
+    image: elestio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-minioadminsecret}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - miniodata:/data
+
+  # Crea los buckets públicos (avatars y backgrounds se sirven en la landing pública).
+  minio-init:
+    image: elestio/minio:latest
+    depends_on:
+      - minio
+    environment:
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-minioadmin}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-minioadminsecret}
+      MINIO_AVATAR_BUCKET: ${MINIO_AVATAR_BUCKET:-meinspace-avatars}
+      MINIO_BACKGROUND_BUCKET: ${MINIO_BACKGROUND_BUCKET:-meinspace-backgrounds}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        for i in $$(seq 1 30); do
+          mc alias set minio http://minio:9000 "$$MINIO_ACCESS_KEY" "$$MINIO_SECRET_KEY" && break;
+          echo "minio-init: esperando a MinIO ($$i/30)..."; sleep 2;
+        done &&
+        mc mb --ignore-existing "minio/$$MINIO_AVATAR_BUCKET" &&
+        mc mb --ignore-existing "minio/$$MINIO_BACKGROUND_BUCKET" &&
+        mc anonymous set download "minio/$$MINIO_AVATAR_BUCKET" &&
+        mc anonymous set download "minio/$$MINIO_BACKGROUND_BUCKET"
+
+volumes:
+  pgdata:
+  vendor:
+  node_modules:
+  miniodata:

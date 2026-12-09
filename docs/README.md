@@ -1,0 +1,24 @@
+# MeInSpace — Especificaciones (índice)
+
+Plataforma multitenant tipo Linktree: cada usuario es su propio tenant y tiene una única landing pública en `/{slug}`, armada a partir de sus parámetros (fondo, foto, bio y elementos).
+
+**Stack:** Laravel 13 · PHP 8.4 · PostgreSQL 16 · Laravel Breeze (Blade) · Tailwind CSS v4 · Vite · Docker Compose · MinIO (S3-compatible).
+
+> **Estado (2026-12-08):** diseño objetivo con dos partes ya implementadas: la fase 1 (§11 en [05-pruebas-y-fases.md](05-pruebas-y-fases.md), esqueleto de Breeze) y la infraestructura de MinIO con el catálogo de fondos sembrado (migración, modelo, `BackgroundSeeder` y disco `backgrounds`). El resto (`Element`, `ElementType`, `ElementPolicy`, middlewares propios, `users.background_id` y `users.slug`) **todavía no existe en el código**; leerlo como especificación a construir, no como estado actual. Al completar trabajo, actualizar acá el estado y marcar la fase en [05](05-pruebas-y-fases.md).
+
+## Documentos
+
+| Archivo | Secciones | Contenido |
+|---|---|---|
+| [01-alcance-y-terminologia.md](01-alcance-y-terminologia.md) | §1–§2 | Alcance del MVP, qué queda fuera, almacenamiento de objetos y terminología |
+| [02-reglas-de-negocio.md](02-reglas-de-negocio.md) | §3 | Reglas: límite de 7 elementos, slugs, URLs, fondos y avatar en MinIO, aislamiento |
+| [03-modelo-de-datos.md](03-modelo-de-datos.md) | §4–§5, §9 | Tablas `backgrounds`/`users`/`elements`, catálogo de 6 fondos, enum `ElementType` y estructura de archivos |
+| [04-rutas-y-seguridad.md](04-rutas-y-seguridad.md) | §6–§8 | Rutas y slugs reservados, middlewares, aislamiento entre tenants |
+| [05-pruebas-y-fases.md](05-pruebas-y-fases.md) | §10–§12 | Pruebas obligatorias, fases de construcción y decisiones pendientes |
+
+## Cómo leerla
+
+- Empezá por [01](01-alcance-y-terminologia.md); después leé solo el documento de la tarea (datos, rutas, etc.).
+- Los números de sección (§) se conservan de la especificación monolítica original: las referencias cruzadas (§3.7, §6…) siguen siendo válidas en cualquier archivo.
+- Cada hecho vive en **un solo** documento. Si algo se repite acá, el índice perdió: corregilo en el documento dueño y dejá acá solo el enlace.
+- La fuente de verdad de los slugs reservados es `config/meinspace.php`; la lista en [04](04-rutas-y-seguridad.md) es solo de referencia.
