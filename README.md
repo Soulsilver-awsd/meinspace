@@ -50,7 +50,7 @@ docker compose exec app php artisan db:seed
 
 ## Usuarios demo (seeders)
 
-`db:seed` crea **10 usuarios**, cada uno con su bio, su fondo del catálogo y entre 3 y 7 elementos (39 en total, con clics de ejemplo). Todos comparten la contraseña de desarrollo **`password`** (solo local):
+`db:seed` crea **10 usuarios**, cada uno con su bio, su foto de perfil (imágenes de stock de Unsplash guardadas en `src/resources/seed/avatars/` y subidas a MinIO por el seeder), su fondo del catálogo y entre 3 y 7 elementos (39 en total, con clics de ejemplo). Todos comparten la contraseña de desarrollo **`password`** (solo local):
 
 | Usuario | Email | Página pública | Elementos |
 |---|---|---|---|

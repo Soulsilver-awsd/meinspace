@@ -6,14 +6,19 @@ use App\Models\Background;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class DemoUsersSeeder extends Seeder
 {
     /**
-     * Diez usuarios demo, cada uno con su propia landing pública (`/{slug}`) y
-     * entre 3 y 7 elementos. Todos comparten la contraseña de desarrollo
-     * `password` (solo local, ver README). Requiere que `BackgroundSeeder`
-     * haya corrido antes (DatabaseSeeder lo garantiza).
+     * Diez usuarios demo, cada uno con su propia landing pública (`/{slug}`),
+     * su foto de perfil y entre 3 y 7 elementos. Todos comparten la contraseña
+     * de desarrollo `password` (solo local, ver README). Requiere que
+     * `BackgroundSeeder` haya corrido antes (DatabaseSeeder lo garantiza).
+     *
+     * Las fotos son imágenes de stock de Unsplash (licencia libre) guardadas
+     * en `resources/seed/avatars/{slug}.jpg`; al sembrar se suben al bucket
+     * de MinIO (disco `avatars`) y se asignan como `avatar_path`.
      *
      * Idempotente: actualiza por email/slug y recrea los elementos, así
      * re-ejecutar `db:seed` no duplica usuarios ni elementos.
@@ -155,9 +160,17 @@ class DemoUsersSeeder extends Seeder
     public function run(): void
     {
         $password = Hash::make('password');
+        $avatarDisk = Storage::disk(config('meinspace.avatar_disk', 'avatars'));
 
         foreach ($this->users as $data) {
             $background = Background::query()->where('name', $data['background'])->first();
+
+            $avatarFile = $data['slug'].'.jpg';
+            $avatarDisk->put(
+                $avatarFile,
+                file_get_contents(resource_path('seed/avatars/'.$avatarFile)),
+                'public',
+            );
 
             $user = User::query()->updateOrCreate(
                 ['email' => $data['email']],
@@ -165,6 +178,7 @@ class DemoUsersSeeder extends Seeder
                     'name' => $data['name'],
                     'slug' => $data['slug'],
                     'bio' => $data['bio'],
+                    'avatar_path' => $avatarFile,
                     'background_id' => $background?->id,
                     'email_verified_at' => now(),
                     'password' => $password,

@@ -30,6 +30,8 @@ class DemoUsersSeederTest extends TestCase
             $this->assertGreaterThanOrEqual(1, $user->elements_count);
             $this->assertLessThanOrEqual($maxElements, $user->elements_count);
             $this->assertNotNull($user->background_id);
+            $this->assertSame($user->slug.'.jpg', $user->avatar_path);
+            Storage::disk('avatars')->assertExists($user->avatar_path);
             $this->assertTrue(Hash::check('password', $user->password));
         }
 
