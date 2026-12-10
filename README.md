@@ -10,7 +10,7 @@ Documentación:
 
 - [`docs/README.md`](docs/README.md) — índice de la especificación, fuente de verdad del producto (alcance, reglas de negocio, modelo de datos, rutas y fases en documentos numerados).
 - [`AGENTS.md`](AGENTS.md) — instrucciones operativas para trabajar en el repo (comandos, reglas de dominio y calidad).
-- [`docs/MeInSpace-Capturas-de-pantallas.docx`](docs/MeInSpace-Capturas-de-pantallas.docx) — capturas de cada pantalla (landing, login, registro, editor de configuración y ejemplo de página pública) con la descripción de qué es cada una. Las imágenes sueltas están en [`docs/capturas/`](docs/capturas/).
+- [`docs/MeInSpace-Capturas-de-pantallas.docx`](docs/MeInSpace-Capturas-de-pantallas.docx) — capturas de cada pantalla (landing, login, registro, editor de configuración y ejemplo de página pública). Las imágenes sueltas están en [`docs/capturas/`](docs/capturas/).
 
 ## Requisitos
 
@@ -83,7 +83,7 @@ Avatares y fondos viven en MinIO — no en el disco local ni en `public/`:
 
 ## Pantallas
 
-Capturas reales de la app levantada en local, con la descripción de qué es cada pantalla, en [`docs/MeInSpace-Capturas-de-pantallas.docx`](docs/MeInSpace-Capturas-de-pantallas.docx) (imágenes sueltas en [`docs/capturas/`](docs/capturas/)):
+Capturas reales de la app levantada en local, en [`docs/MeInSpace-Capturas-de-pantallas.docx`](docs/MeInSpace-Capturas-de-pantallas.docx) (imágenes sueltas en [`docs/capturas/`](docs/capturas/)):
 
 | Pantalla | Ruta | Qué es |
 |---|---|---|
