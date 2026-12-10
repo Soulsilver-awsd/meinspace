@@ -2,30 +2,70 @@
 
 Plataforma multitenant tipo Linktree: cada usuario es su propio tenant y tiene una única landing pública en `/{slug}`, armada con su fondo, foto de perfil, bio y hasta 7 elementos (redes sociales o enlaces genéricos), con contador de clics por elemento.
 
+**Repositorio:** https://github.com/Soulsilver-awsd/meinspace
+
 **Stack:** Laravel 13 · PHP 8.4 · PostgreSQL 16 · Breeze (Blade) · Tailwind CSS v4 · Vite · Docker Compose · MinIO (S3-compatible).
 
 Documentación:
 
 - [`docs/README.md`](docs/README.md) — índice de la especificación, fuente de verdad del producto (alcance, reglas de negocio, modelo de datos, rutas y fases en documentos numerados).
 - [`AGENTS.md`](AGENTS.md) — instrucciones operativas para trabajar en el repo (comandos, reglas de dominio y calidad).
+- [`docs/MeInSpace-Capturas-de-pantallas.docx`](docs/MeInSpace-Capturas-de-pantallas.docx) — capturas de cada pantalla (landing, login, registro, editor de configuración y ejemplo de página pública) con la descripción de qué es cada una. Las imágenes sueltas están en [`docs/capturas/`](docs/capturas/).
 
 ## Requisitos
 
-- Docker + Docker Compose. Nada más: PHP, Composer y Node corren solo dentro de los contenedores.
+- Git y Docker + Docker Compose. Nada más: PHP, Composer y Node corren solo dentro de los contenedores (nunca locales).
 
-## Arranque
+## Arranque (desde cero)
 
-Desde la raíz del repo:
+Desde el directorio donde quieras clonar el proyecto:
 
 ```bash
-cp src/.env.example src/.env        # si todavía no existe src/.env
+git clone https://github.com/Soulsilver-awsd/meinspace.git
+cd meinspace
+cp src/.env.example src/.env        # solo la primera vez: trae DB/MinIO del compose ya configurados
 docker compose up -d                # app :8000 · vite :5173 · db :5432 · minio :9000 (consola :9001)
+```
+
+La primera vez (volumen `vendor` vacío) hay que instalar las dependencias dentro del contenedor y generar la clave de la app:
+
+```bash
+docker compose exec app composer install
+docker compose exec app php artisan key:generate   # solo si APP_KEY quedó vacía en src/.env
+```
+
+Después, migraciones y datos semilla:
+
+```bash
 docker compose exec app php artisan migrate
 docker compose exec app php artisan db:seed
 ```
 
-- `db:seed` corre `BackgroundSeeder`, que sube el catálogo de fondos a MinIO y crea los usuarios de prueba de `DatabaseSeeder`.
+- `db:seed` corre `BackgroundSeeder` (sube el catálogo de fondos a MinIO) y `DemoUsersSeeder` (10 usuarios demo, cada uno con su propia página — tabla abajo). Es idempotente: re-ejecutarlo no duplica usuarios ni elementos.
 - La app queda en http://localhost:8000 y la consola de MinIO en http://localhost:9001 (usuario/clave de desarrollo: `minioadmin` / `minioadminsecret`, solo locales).
+- El servicio `minio-init` crea los buckets `meinspace-avatars` y `meinspace-backgrounds` con lectura pública; el servicio `vite` instala las dependencias JS y levanta Vite en :5173 automáticamente (la primera vez puede tardar un minuto).
+- **Reiniciar desde cero** (borra DB, MinIO y volúmenes de dependencias): `docker compose down -v && docker compose up -d`, y repetir `composer install` + `key:generate` + `migrate` + `db:seed`.
+- **Puertos ocupados:** si 8000/5173/5432/9000 ya están en uso en tu máquina, liberarlos o ajustarlos en `docker-compose.yml` (y `APP_URL`/`MINIO_*_PUBLIC_URL` en `src/.env`).
+- Si algo no levanta: `docker compose logs -f app` (y `docker compose logs -f vite minio-init`).
+
+## Usuarios demo (seeders)
+
+`db:seed` crea **10 usuarios**, cada uno con su bio, su fondo del catálogo y entre 3 y 7 elementos (39 en total, con clics de ejemplo). Todos comparten la contraseña de desarrollo **`password`** (solo local):
+
+| Usuario | Email | Página pública | Elementos |
+|---|---|---|---|
+| Sofia Ramirez | `sofia@meinspace.demo` | http://localhost:8000/sofia-ramirez | 4 |
+| Diego Torres | `diego@meinspace.demo` | http://localhost:8000/diego-torres | 3 |
+| Valentina Cruz | `valentina@meinspace.demo` | http://localhost:8000/valentina-cruz | 4 |
+| Martín Aguirre | `martin@meinspace.demo` | http://localhost:8000/martin-aguirre | 5 |
+| Camila Duarte | `camila@meinspace.demo` | http://localhost:8000/camila-duarte | 4 |
+| Lucas Fernandez | `lucas@meinspace.demo` | http://localhost:8000/lucas-fernandez | 3 |
+| Emma Schwartz | `emma@meinspace.demo` | http://localhost:8000/emma-schwartz | 4 |
+| Tomas Rios | `tomas@meinspace.demo` | http://localhost:8000/tomas-rios | 4 |
+| Ana Paula Mendes | `ana@meinspace.demo` | http://localhost:8000/ana-mendes | 5 |
+| Julio Pereyra | `julio@meinspace.demo` | http://localhost:8000/julio-pereyra | 3 |
+
+Con cualquier cuenta se puede entrar en http://localhost:8000/login para ver el editor y editar esa página; las páginas públicas se pueden abrir sin sesión.
 
 ## Almacenamiento (MinIO)
 
@@ -41,17 +81,28 @@ Avatares y fondos viven en MinIO — no en el disco local ni en `public/`:
 - El catálogo inicial tiene 6 fondos de stock (Unsplash): 3 sólidos/degradé y 3 con patrón. Las imágenes semilla están en `src/resources/seed/backgrounds/` y el seeder las sube al bucket.
 - En producción, MinIO se reemplaza por cualquier S3-compatible cambiando solo las variables `MINIO_*` (ver `src/.env.example`). Los valores por defecto (`secret`, `minioadminsecret`) son **solo para desarrollo**.
 
-## Interfaz
+## Pantallas
 
-- `/` — landing principal de MeInSpace (estilo Linktree), con accesos a registro/login o al editor si ya hay sesión.
-- `/login` y `/register` — formularios de Breeze con tema blanco/negro autodetectado según el sistema operativo (`prefers-color-scheme`), sin toggle manual.
-- Editor (`/elements`, adonde redirige `/dashboard` tras iniciar sesión): formulario de datos básicos de tu página (slug, bio, fondo y avatar), alta de elementos eligiendo la red en un modal, y lista **sortable** (drag & drop) cuyo orden se guarda en la base de datos. La top bar muestra el logo y nombre de la app, accesos al editor/estadísticas/perfil, tu página pública y el botón de cerrar sesión.
+Capturas reales de la app levantada en local, con la descripción de qué es cada pantalla, en [`docs/MeInSpace-Capturas-de-pantallas.docx`](docs/MeInSpace-Capturas-de-pantallas.docx) (imágenes sueltas en [`docs/capturas/`](docs/capturas/)):
+
+| Pantalla | Ruta | Qué es |
+|---|---|---|
+| Landing principal | `/` | Portada pública de MeInSpace: propuesta, maqueta de una página y accesos a registro/login o al editor. |
+| Login | `/login` | Acceso con email y contraseña; al ingresar redirige al editor. |
+| Registro | `/register` | Alta de una cuenta nueva (cada usuario es su propio tenant). |
+| Configuración (1/2) | `/elements` | Parte superior del editor: slug público, fondo, bio, avatar y alta de elementos (red elegida en modal). |
+| Configuración (2/2) | `/elements` | Lista sortable de elementos: editar, eliminar, ver URL y clics; el orden se guarda solo. |
+| Ejemplo de Linktree | `/sofia-ramirez` | Página pública de una usuaria demo: fondo, nombre, bio y botones de sus redes/enlaces. |
 
 ## Comandos frecuentes
 
 Todo dentro de Docker, desde la raíz del repo:
 
 ```bash
+docker compose up -d                                 # levantar todo (app, vite, db, minio)
+docker compose down                                  # bajar todo (con -v también borra los datos)
+docker compose exec app php artisan migrate          # migraciones (PostgreSQL del servicio db)
+docker compose exec app php artisan db:seed          # fondos en MinIO + 10 usuarios demo con sus páginas
 docker compose exec app php artisan test             # tests (SQLite en memoria, no usan MinIO real)
 docker compose exec app vendor/bin/pint              # aplicar estilo PSR-12
 docker compose exec app vendor/bin/pint --test       # solo verificar estilo
@@ -62,7 +113,10 @@ docker compose logs -f app                           # ver logs
 
 ```
 docker-compose.yml   # servicios: app, vite, db, minio, minio-init
+docker/              # Dockerfile de la imagen de la app (PHP 8.4)
 docs/                # README.md (índice) + documentos numerados 01–05
+docs/capturas/       # capturas PNG de cada pantalla
+docs/MeInSpace-Capturas-de-pantallas.docx  # documento con las capturas descriptas
 src/                 # código Laravel (ver src/README.md)
 AGENTS.md            # instrucciones para agentes
 ```
