@@ -38,6 +38,16 @@ services:
     networks:
       - meinspace-net
 
+  redis:
+    image: redis:7-alpine
+    # Sin ports:: Redis solo es alcanzable dentro de meinspace-net (6379).
+    expose:
+      - "6379"
+    volumes:
+      - redisdata:/data
+    networks:
+      - meinspace-net
+
   minio:
     image: elestio/minio:latest
     command: server /data --console-address ":9001"
@@ -86,3 +96,4 @@ networks:
 volumes:
   pgdata:
   miniodata:
+  redisdata:
