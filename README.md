@@ -16,15 +16,43 @@ Documentación:
 
 - Git y Docker + Docker Compose. Nada más: PHP, Composer y Node corren solo dentro de los contenedores (nunca locales).
 
-## Arranque (desde cero)
+## Despliegue limpio en producción (compose endurecido)
 
-Desde el directorio donde quieras clonar el proyecto:
+Hay dos archivos Compose: `docker-compose.yml` (desarrollo local, con bind mounts y Vite) y **`compose.yaml` (producción endurecida — es el que Docker Compose usa por defecto)**. En una máquina limpia, sin imágenes ni volúmenes previos:
+
+```bash
+git clone https://github.com/Soulsilver-awsd/meinspace.git
+cd meinspace
+cp .env.example .env        # cambiar las claves de acceso antes de producción
+docker compose up -d --build
+```
+
+No hacen falta pasos manuales: el entrypoint genera `APP_KEY` si falta y ejecuta las migraciones. (Opcional, para cargar los datos demo: `docker compose exec app php artisan db:seed`.)
+
+Arquitectura resultante — único puerto publicado en el host: **`8000` (app)**. PostgreSQL, Redis y MinIO solo existen dentro de la red `meinspace-net` y se alcanzan por nombre de servicio; los avatares/fondos públicos se sirven a través de la app (`GET /media/...`).
+
+```
+host :8000 ──► app ──┬─► db (postgres) :5432        [sin ports:]
+                     ├─► redis :6379                [sin ports:]
+                     ├─► minio :9000/:9001          [sin ports:]
+                     └─► minio-init (crea buckets, termina)
+               worker ─► redis (cola) + db
+Red: meinspace-net (bridge) · Volúmenes: pgdata, miniodata, redisdata
+```
+
+Servicios: `app` (Laravel, PHP-FPM-like `artisan serve`, usuario non-root), `worker` (`queue:work`; al registrarse se despacha el correo de bienvenida por Redis), `db`, `redis`, `minio`, `minio-init`. Todos con healthcheck y `restart: unless-stopped`; `app`/`worker` arrancan solo cuando `db`/`redis` están `healthy`. Verificación rápida: `docker compose ps`, `docker compose exec app whoami` (`appuser`), `docker compose logs -f worker`.
+
+> Nota: Redis y el worker se añadieron por el encargo de endurecimiento U4 (colas/trabajos en segundo plano), aunque el MVP original no los incluía — ver `AGENTS.md` regla 6.
+
+## Arranque en desarrollo (desde cero)
+
+Desde el directorio donde quieras clonar el proyecto (Compose de desarrollo: el `docker compose` a secas usaría el de producción de arriba):
 
 ```bash
 git clone https://github.com/Soulsilver-awsd/meinspace.git
 cd meinspace
 cp src/.env.example src/.env        # solo la primera vez: trae DB/MinIO del compose ya configurados
-docker compose up -d                # app :8000 · vite :5173 · db :5432 · minio :9000 (consola :9001)
+docker compose -f docker-compose.yml up -d   # app :8000 · vite :5173 · db :5432 · minio :9000 (consola :9001)
 ```
 
 La primera vez (volumen `vendor` vacío) hay que instalar las dependencias dentro del contenedor y generar la clave de la app:

@@ -45,7 +45,7 @@ Tras generar archivos con artisan (el contenedor corre como root), corregir la p
 3. Slugs: validar contra la lista de reservados de `config/meinspace.php` (fuente única; la lista en la spec es solo de referencia).
 4. `/{slug}` va siempre al final de `routes/web.php`.
 5. Cambios de esquema solo con migraciones nuevas, nunca editando migraciones ya ejecutadas.
-6. No añadir dependencias ni servicios (Redis, etc.) sin pedirlo. MinIO ya está aprobado y es el único almacenamiento de objetos; no sumar otros servicios de archivo.
+6. No añadir dependencias ni servicios sin pedirlo. MinIO ya está aprobado y es el único almacenamiento de objetos; no sumar otros servicios de archivo. Excepción: el `compose.yaml` de producción endurecido (U4) sí define Redis + `worker` para las colas (correo de bienvenida); el `docker-compose.yml` de desarrollo sigue sin Redis.
 7. Mantener el MVP simple. Lo fuera de alcance está listado en `docs/01-alcance-y-terminologia.md` §1.
 
 ## Calidad

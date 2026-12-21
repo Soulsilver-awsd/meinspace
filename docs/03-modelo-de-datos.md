@@ -67,7 +67,7 @@ Valores soportados (y nada más): `facebook`, `youtube`, `tiktok`, `instagram`, 
 
 ## 9. Estructura de archivos relevantes
 
-Fuera de `src/`: `docker-compose.yml` (servicios `app`, `vite`, `db`, `minio` y `minio-init` que crea los buckets `meinspace-avatars` y `meinspace-backgrounds` con lectura pública).
+Fuera de `src/`: `docker-compose.yml` de desarrollo (servicios `app`, `vite`, `db`, `minio` y `minio-init` que crea los buckets `meinspace-avatars` y `meinspace-backgrounds` con lectura pública) y `compose.yaml` de producción endurecida (U4: `app`, `worker`, `db`, `redis`, `minio`, `minio-init` en la red `meinspace-net`, sin puertos de datos publicados).
 
 ```
 src/
