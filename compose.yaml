@@ -21,6 +21,24 @@ services:
     networks:
       - meinspace-net
 
+  worker:
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile
+    env_file:
+      - path: ./.env
+        required: false
+    environment:
+      RUN_MIGRATIONS: "false"
+    command: ["php", "artisan", "queue:work", "--tries=3", "--timeout=90"]
+    depends_on:
+      db:
+        condition: service_started
+      redis:
+        condition: service_started
+    networks:
+      - meinspace-net
+
   db:
     image: postgres:16-alpine
     env_file:

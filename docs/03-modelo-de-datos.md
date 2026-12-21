@@ -79,6 +79,8 @@ src/
 │   │   └── Requests/ (StoreElementRequest, UpdateElementRequest)
 │   ├── Models/ (User, Element, Background)
 │   ├── Models/Concerns/BelongsToUser.php
+│   ├── Jobs/ (SendWelcomeEmail)
+│   ├── Mail/ (WelcomeEmail)
 │   └── Policies/ElementPolicy.php
 ├── config/
 │   ├── meinspace.php               # max_elements, slugs reservados, discos
