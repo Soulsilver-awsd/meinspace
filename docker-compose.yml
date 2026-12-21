@@ -1,6 +1,9 @@
 services:
   app:
-    build: ./docker/app
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile
+      target: builder
     working_dir: /var/www/html
     command: php artisan serve --host=0.0.0.0 --port=8000
     environment:
