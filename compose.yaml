@@ -13,9 +13,18 @@ services:
       RUN_MIGRATIONS: "true"
     ports:
       - "8000:8000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8000/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
     depends_on:
       db:
-        condition: service_started
+        condition: service_healthy
+      redis:
+        condition: service_healthy
       minio-init:
         condition: service_completed_successfully
     networks:
@@ -31,11 +40,12 @@ services:
     environment:
       RUN_MIGRATIONS: "false"
     command: ["php", "artisan", "queue:work", "--tries=3", "--timeout=90"]
+    restart: unless-stopped
     depends_on:
       db:
-        condition: service_started
+        condition: service_healthy
       redis:
-        condition: service_started
+        condition: service_healthy
     networks:
       - meinspace-net
 
@@ -48,6 +58,12 @@ services:
       POSTGRES_DB: ${DB_DATABASE:?Falta DB_DATABASE en .env}
       POSTGRES_USER: ${DB_USERNAME:?Falta DB_USERNAME en .env}
       POSTGRES_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en .env}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     # Sin ports:: PostgreSQL solo es alcanzable dentro de meinspace-net.
     expose:
       - "5432"
@@ -58,6 +74,12 @@ services:
 
   redis:
     image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     # Sin ports:: Redis solo es alcanzable dentro de meinspace-net (6379).
     expose:
       - "6379"
@@ -69,6 +91,12 @@ services:
   minio:
     image: elestio/minio:latest
     command: server /data --console-address ":9001"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9000/minio/health/live"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     environment:
       MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:?Falta MINIO_ACCESS_KEY en .env}
       MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:?Falta MINIO_SECRET_KEY en .env}
@@ -86,7 +114,8 @@ services:
   minio-init:
     image: elestio/minio:latest
     depends_on:
-      - minio
+      minio:
+        condition: service_healthy
     environment:
       MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:?Falta MINIO_ACCESS_KEY en .env}
       MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:?Falta MINIO_SECRET_KEY en .env}
