@@ -30,6 +30,9 @@ services:
       POSTGRES_DB: ${DB_DATABASE:?Falta DB_DATABASE en .env}
       POSTGRES_USER: ${DB_USERNAME:?Falta DB_USERNAME en .env}
       POSTGRES_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en .env}
+    # Sin ports:: PostgreSQL solo es alcanzable dentro de meinspace-net.
+    expose:
+      - "5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     networks:
