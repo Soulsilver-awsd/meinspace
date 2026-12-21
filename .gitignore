@@ -1,5 +1,6 @@
 src/vendor/
 src/node_modules/
 src/.env
+/.env
 .idea/
 .vscode/

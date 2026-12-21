@@ -1,0 +1,80 @@
+# Producción endurecida (U4). El desarrollo local sigue en docker-compose.yml
+# (bind mounts + Vite). Arranque limpio:
+#   cp .env.example .env && docker compose up -d --build
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile
+    env_file:
+      - path: ./.env
+        required: false
+    environment:
+      RUN_MIGRATIONS: "true"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_started
+      minio-init:
+        condition: service_completed_successfully
+    networks:
+      - meinspace-net
+
+  db:
+    image: postgres:16-alpine
+    env_file:
+      - path: ./.env
+        required: false
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:?Falta DB_DATABASE en .env}
+      POSTGRES_USER: ${DB_USERNAME:?Falta DB_USERNAME en .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - meinspace-net
+
+  minio:
+    image: elestio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:?Falta MINIO_ACCESS_KEY en .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:?Falta MINIO_SECRET_KEY en .env}
+    volumes:
+      - miniodata:/data
+    networks:
+      - meinspace-net
+
+  # Crea los buckets públicos (avatars y backgrounds se sirven en la landing pública).
+  minio-init:
+    image: elestio/minio:latest
+    depends_on:
+      - minio
+    environment:
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:?Falta MINIO_ACCESS_KEY en .env}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:?Falta MINIO_SECRET_KEY en .env}
+      MINIO_AVATAR_BUCKET: ${MINIO_AVATAR_BUCKET:-meinspace-avatars}
+      MINIO_BACKGROUND_BUCKET: ${MINIO_BACKGROUND_BUCKET:-meinspace-backgrounds}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        for i in $$(seq 1 30); do
+          mc alias set minio http://minio:9000 "$$MINIO_ACCESS_KEY" "$$MINIO_SECRET_KEY" && break;
+          echo "minio-init: esperando a MinIO ($$i/30)..."; sleep 2;
+        done &&
+        mc mb --ignore-existing "minio/$$MINIO_AVATAR_BUCKET" &&
+        mc mb --ignore-existing "minio/$$MINIO_BACKGROUND_BUCKET" &&
+        mc anonymous set download "minio/$$MINIO_AVATAR_BUCKET" &&
+        mc anonymous set download "minio/$$MINIO_BACKGROUND_BUCKET"
+    networks:
+      - meinspace-net
+
+networks:
+  meinspace-net:
+    driver: bridge
+
+volumes:
+  pgdata:
+  miniodata:
