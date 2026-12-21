@@ -14,7 +14,7 @@ return [
     'reserved_slugs' => [
         'login', 'register', 'logout', 'dashboard', 'profile', 'elements', 'e', 'stats',
         'forgot-password', 'reset-password', 'verify-email', 'confirm-password', 'password',
-        'up', 'api', 'admin', 'storage', 'build', 'images', 'assets', 'docs',
+        'up', 'api', 'admin', 'storage', 'build', 'images', 'assets', 'docs', 'media',
     ],
 
 ];

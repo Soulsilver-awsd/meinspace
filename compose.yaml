@@ -44,6 +44,11 @@ services:
     environment:
       MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:?Falta MINIO_ACCESS_KEY en .env}
       MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:?Falta MINIO_SECRET_KEY en .env}
+    # Sin ports:: consola y API de MinIO solo dentro de meinspace-net; los
+    # medios públicos se sirven a través de la app (GET /media/...).
+    expose:
+      - "9000"
+      - "9001"
     volumes:
       - miniodata:/data
     networks:

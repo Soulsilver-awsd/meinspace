@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ElementController;
+use App\Http\Controllers\MediaController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\RedirectController;
@@ -36,6 +37,12 @@ Route::get('/e/{element}', RedirectController::class)
     ->name('element.click');
 
 require __DIR__.'/auth.php';
+
+// Medios públicos (avatars/backgrounds en MinIO) servidos por la app:
+// MinIO permanece en la red interna sin puertos publicados.
+Route::get('/media/{disk}/{path}', MediaController::class)
+    ->where(['disk' => '[a-z]+', 'path' => '.*'])
+    ->name('media.show');
 
 // La landing pública va siempre al final.
 Route::get('/{slug}', [PublicPageController::class, 'show'])

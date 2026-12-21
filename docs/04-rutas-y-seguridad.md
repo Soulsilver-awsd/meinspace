@@ -11,6 +11,7 @@ Las rutas de autenticación de Breeze (`login`, `register`, `forgot-password`, e
 | GET | `/` | Público | Landing principal de MeInSpace (estilo Linktree, con CTA de registro/login o al editor si hay sesión) |
 | GET | `/{slug}` | Público | Landing del usuario, vía `ResolvePublicProfile`. Declarada al final de `web.php`; slug inexistente o nulo → 404 |
 | GET | `/e/{element}` | Público, `throttle:60,1` | Incrementa `clicks` de forma atómica (`increment()`) y redirige (302) a la URL. Riesgo aceptado del MVP: el id es secuencial/enumerable |
+| GET | `/media/{disk}/{path}` | Público | Sirve el objeto desde MinIO a través de la app (solo discos `avatars`/`backgrounds`; en producción MinIO no publica puertos y este es el único punto de entrada HTTP junto a la app) |
 | GET | `/elements` | Auth | **Editor** de mi página: datos básicos (slug, bio, fondo, avatar), alta de elementos y lista sortable (no hay ruta `create` separada) |
 | PATCH | `/elements/reorder` | Auth | Persiste el orden del editor: recibe `ids[]` y reasigna `position` 0..n-1. Ids ajenos o repetidos → 422. Declarada antes del resource |
 | POST | `/elements` | Auth | Crear (máx. 7) |
@@ -24,7 +25,7 @@ En la landing, cada botón enlaza a `/e/{element}` con `target="_blank"` y `rel=
 ### Slugs reservados
 Fuente única: `config/meinspace.php`. Esta lista es solo de referencia y puede quedar desactualizada:
 
-`login`, `register`, `logout`, `dashboard`, `profile`, `elements`, `e`, `stats`, `forgot-password`, `reset-password`, `verify-email`, `confirm-password`, `password`, `up`, `api`, `admin`, `storage`, `build`, `images`, `assets`, `docs`.
+`login`, `register`, `logout`, `dashboard`, `profile`, `elements`, `e`, `stats`, `forgot-password`, `reset-password`, `verify-email`, `confirm-password`, `password`, `up`, `api`, `admin`, `storage`, `build`, `images`, `assets`, `docs`, `media`.
 
 ---
 

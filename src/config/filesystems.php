@@ -57,7 +57,7 @@ return [
             'region' => env('MINIO_REGION', env('AWS_DEFAULT_REGION', 'us-east-1')),
             'bucket' => env('MINIO_AVATAR_BUCKET', 'meinspace-avatars'),
             // URL para el navegador: el endpoint interno (`minio:9000`) no resuelve fuera de Docker.
-            'url' => env('MINIO_AVATAR_PUBLIC_URL', 'http://localhost:9000/meinspace-avatars'),
+            'url' => env('MINIO_AVATAR_PUBLIC_URL', '/media/avatars'),
             'endpoint' => env('MINIO_ENDPOINT'),
             'use_path_style_endpoint' => true,
             'visibility' => 'public',
@@ -72,7 +72,7 @@ return [
             'region' => env('MINIO_REGION', env('AWS_DEFAULT_REGION', 'us-east-1')),
             'bucket' => env('MINIO_BACKGROUND_BUCKET', 'meinspace-backgrounds'),
             // URL para el navegador: el endpoint interno (`minio:9000`) no resuelve fuera de Docker.
-            'url' => env('MINIO_BACKGROUND_PUBLIC_URL', 'http://localhost:9000/meinspace-backgrounds'),
+            'url' => env('MINIO_BACKGROUND_PUBLIC_URL', '/media/backgrounds'),
             'endpoint' => env('MINIO_ENDPOINT'),
             'use_path_style_endpoint' => true,
             'visibility' => 'public',

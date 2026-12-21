@@ -74,7 +74,7 @@ src/
 ├── app/
 │   ├── Enums/ElementType.php
 │   ├── Http/
-│   │   ├── Controllers/ (ElementController, PublicPageController, RedirectController, StatsController)
+│   │   ├── Controllers/ (ElementController, PublicPageController, RedirectController, StatsController, MediaController)
 │   │   ├── Middleware/ (ResolvePublicProfile, RequestId)
 │   │   └── Requests/ (StoreElementRequest, UpdateElementRequest)
 │   ├── Models/ (User, Element, Background)
