@@ -12,4 +12,5 @@
 | 4 | **Seeders y pruebas HTTP E2E** | `BackgroundSeeder` + `DemoUsersSeeder` (10 usuarios); `/up`, `/` y `/sofia-ramirez` responden `HTTP 200`. | ![Seeders y HTTP](capturas-seccion-b/4-seeders-y-http-e2e.png) |
 | 5 | **Persistencia tras `down`/`up` y Redis** | `users_before = 10` â†’ `docker compose down` â†’ `up -d` â†’ `users_after = 10`; `redis-cli ping` â†’ `PONG`. | ![Persistencia y Redis](capturas-seccion-b/5-persistencia-y-redis.png) |
 | 6 | **Consumo de recursos (`stats`) y logs** | `app` `73.14 MiB`, `db` `22.32 MiB`, `redis` `5.35 MiB`, `minio` `73.92 MiB`; migraciones y servidor activos. | ![Stats y logs](capturas-seccion-b/6-stats-y-logs-worker.png) |
+| 7 | **Interfaz UI/UX verificada en navegador** | Landing principal (`/`) y perfil pÃºblico (`/sofia-ramirez`) renderizados en vivo con avatares y fondos servidos desde MinIO vÃ­a `/media/...`. | ![Landing UI](capturas-seccion-b/7-ui-landing.png)<br>![Perfil pÃºblico Sofia Ramirez](capturas-seccion-b/8-ui-perfil-publico.png) |
 
