@@ -33,7 +33,8 @@ WORKDIR /var/www/html
 COPY --from=builder --chown=appuser:appgroup /var/www/html ./
 COPY --from=assets --chown=appuser:appgroup /app/public/build ./public/build
 COPY docker/app/entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN chmod +x /usr/local/bin/entrypoint.sh \
+RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh \
+    && chmod +x /usr/local/bin/entrypoint.sh \
     && mkdir -p storage/framework/{sessions,views,cache} storage/logs bootstrap/cache \
     && chown -R appuser:appgroup storage bootstrap/cache
 USER appuser
